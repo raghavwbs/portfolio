@@ -64,7 +64,7 @@ h1 .ar,h2 .ar,.v .ar,.big .ar{font-weight:600}
 @media (max-width:600px){.grid3{grid-template-columns:minmax(0,1fr);gap:48px}}
 .card{display:flex;flex-direction:column;gap:18px}
 .cover{position:relative;aspect-ratio:16/10;background:#F0F0F0;overflow:hidden}
-.cover img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.cover img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
 .card:hover .cover img{transform:scale(1.03)}
 .cover.num{background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:28px}
 .cover.num b{font:700 clamp(40px,4vw,56px)/1 Montserrat,sans-serif;letter-spacing:-.04em}

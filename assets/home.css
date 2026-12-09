@@ -87,10 +87,10 @@
 .bk-days button:hover{border-color:rgba(0,0,0,.2)}
 .bk-days button[aria-pressed=true]{background:var(--ink);color:#fff}
 .bk-slots{padding:20px 0 4px 20px;display:flex;flex-direction:column;gap:12px}
-.bk-times{display:flex;flex-direction:column;gap:8px}
+.bk-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-content:start;max-height:340px;overflow-y:auto}
 .bk-times button{min-height:44px;border:1px solid rgba(0,0,0,.12);background:#fff;font:400 13px/1 Poppins,sans-serif;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
 .bk-times button:hover,.bk-times button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.bk-times p{font-size:13px;opacity:.5}
+.bk-times p{grid-column:1/-1;font-size:13px;opacity:.5}
 .bk-form{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--hair);padding-top:20px}
 .bk-pick{font:500 15px/1.4 Poppins,sans-serif}
 .bk-form label{display:flex;flex-direction:column;gap:6px;font:400 10.5px/1.4 Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(10,10,10,.6)}
@@ -105,4 +105,4 @@
 .booking small a{text-decoration:underline;text-underline-offset:3px}
 .booking.live .bk-fallback{display:none}
 .booking .slots{display:none}
-@media (max-width:600px){.bk-grid{grid-template-columns:minmax(0,1fr)}.bk-cal{border-right:0;border-bottom:1px solid var(--hair);padding-right:0}.bk-slots{padding-left:0}.bk-times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.booking{padding:24px 20px}}
+@media (max-width:600px){.bk-grid{grid-template-columns:minmax(0,1fr)}.bk-cal{border-right:0;border-bottom:1px solid var(--hair);padding-right:0}.bk-slots{padding-left:0}.bk-times{grid-template-columns:repeat(4,minmax(0,1fr));max-height:none}.booking{padding:24px 20px}}

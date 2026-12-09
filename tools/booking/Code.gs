@@ -9,11 +9,16 @@ const CONFIG = {
   CALENDAR_ID: 'primary',              // the calendar that gets the bookings
   BUSY_CALENDARS: ['primary'],         // calendars checked for clashes (add more ids if shared with you)
   TIMEZONE: 'Europe/London',
-  WORKDAYS: [1, 2, 3, 4, 5],           // 1 = Monday ... 7 = Sunday
-  SLOT_TIMES: ['10:00', '11:30', '14:00', '16:30'],
+  // Opening hours per weekday (1 = Monday ... 7 = Sunday), London time. Missing day = closed.
+  HOURS: {
+    1: ['17:00', '22:00'], 2: ['17:00', '22:00'], 3: ['17:00', '22:00'],
+    4: ['16:00', '21:00'], 5: ['16:00', '21:00'],
+    6: ['09:00', '17:00'],
+  },
+  STEP_MIN: 30,                        // a new slot every 30 min
   DURATION_MIN: 30,
-  DAYS_AHEAD: 21,
-  MIN_NOTICE_HOURS: 12,
+  DAYS_AHEAD: 15,
+  MIN_NOTICE_HOURS: 24,
   MAX_BOOKINGS_PER_EMAIL: 2,           // per 6 hours, stops spam filling the calendar
   TITLE: 'Intro call: Raghav x {name}',
 };
@@ -79,12 +84,13 @@ function candidates_() {
     const day = new Date(now + d * 864e5);
     const ymd = Utilities.formatDate(day, CONFIG.TIMEZONE, 'yyyy-MM-dd');
     if (seen[ymd]) continue; seen[ymd] = 1;
-    const dow = Number(Utilities.formatDate(day, CONFIG.TIMEZONE, 'u'));
-    if (CONFIG.WORKDAYS.indexOf(dow) < 0) continue;
-    CONFIG.SLOT_TIMES.forEach(hm => {
-      const s = Utilities.parseDate(ymd + ' ' + hm, CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm');
-      if (s.getTime() >= now + CONFIG.MIN_NOTICE_HOURS * 36e5 && s.getTime() <= now + CONFIG.DAYS_AHEAD * 864e5) out.push(s);
-    });
+    const hours = CONFIG.HOURS[Number(Utilities.formatDate(day, CONFIG.TIMEZONE, 'u'))];
+    if (!hours) continue;
+    const open = Utilities.parseDate(ymd + ' ' + hours[0], CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm').getTime();
+    const close = Utilities.parseDate(ymd + ' ' + hours[1], CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm').getTime();
+    for (let t = open; t + CONFIG.DURATION_MIN * 60000 <= close; t += CONFIG.STEP_MIN * 60000) {
+      if (t >= now + CONFIG.MIN_NOTICE_HOURS * 36e5 && t <= now + CONFIG.DAYS_AHEAD * 864e5) out.push(new Date(t));
+    }
   }
   return out;
 }

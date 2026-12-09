@@ -1,0 +1,82 @@
+/* VOICE   A marketer who builds things and shows the receipts. Calm, first person, numbers do the bragging.
+   IDEA    A printed portfolio book: ink covers, white pages, hairline rules between every spread.
+   PICTURE Black and white portrait and project covers; results set huge in Montserrat.
+   COLOUR  Monochrome. Ink #0A0A0A, Surface #161616, Mist #F7F7F7, Paper #FFF. Colour only inside client work.
+   TYPE    Montserrat speaks (700/600), Poppins explains (300/400/500), arrows in Inter. LAYOUT 1440 frame, 48px margins, full-width bands. */
+:root{--ink:#0A0A0A;--surf:#161616;--mist:#F7F7F7;--paper:#FFFFFF;--hair:rgba(0,0,0,.08);--m:48px;--pad:80px;color-scheme:light}
+@media (max-width:760px){:root{--m:20px;--pad:56px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:300 16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;font-weight:700;text-wrap:balance}
+.ar{font-family:Inter,system-ui,sans-serif;font-weight:400}
+h1 .ar,h2 .ar,.v .ar,.big .ar{font-weight:600}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.band{padding:var(--pad) max(var(--m),calc((100% - 1344px)/2))}
+.rule-b{border-bottom:1px solid var(--hair)}.rule-t{border-top:1px solid var(--hair)}
+.lbl{font:400 10.5px/1.5 Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.5}
+.h2{font-size:clamp(36px,5.2vw,72px);line-height:.95;letter-spacing:-.04em}
+.h2s{font-size:clamp(32px,3.9vw,56px);line-height:1;letter-spacing:-.04em}
+.head{display:flex;flex-direction:column;gap:20px}
+@media (max-width:760px){.head{gap:12px}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:16px 30px;font:500 12px/1.2 Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(0,0,0,.2);background:transparent;color:var(--ink);cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.dark:hover{background:#fff;color:var(--ink)}
+.btn.white{background:#fff;color:var(--ink);border-color:#fff}
+.btn.white:hover{background:transparent;color:#fff}
+.btn.ghost{color:#fff;border-color:rgba(255,255,255,.5)}
+.btn.ghost:hover{background:#fff;color:var(--ink)}
+@media (max-width:760px){.btn.full-m{width:100%}}
+/* nav */
+.nav{display:flex;justify-content:space-between;align-items:center;padding:20px max(var(--m),calc((100% - 1344px)/2));position:relative;z-index:5}
+.nav.solid{background:#fff;border-bottom:1px solid var(--hair)}
+.nav.dark{color:#fff;padding-block:24px}
+.logo{font:700 16px/1 Montserrat,sans-serif;letter-spacing:-.02em}.logo i{font-style:normal;opacity:.3}
+.links{display:flex;align-items:center;gap:32px}
+.links a{font:400 10.5px/1 Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.5;transition:opacity .2s}
+.dark .links a{opacity:.45}
+.links a:hover,.links a.on{opacity:1}
+.links a.book{opacity:1;border:1px solid currentColor;padding:13px 22px}
+.dark .links a.book{border-color:rgba(255,255,255,.5)}
+.menu-btn{display:none;width:44px;height:44px;margin-right:-10px;background:none;border:0;color:inherit;cursor:pointer}
+@media (max-width:860px){.links{display:none}.menu-btn{display:grid;place-items:center}}
+.menu{position:fixed;inset:0;z-index:50;background:var(--ink);color:#fff;display:none;flex-direction:column;padding:16px 20px 32px}
+.menu.open{display:flex}
+.menu .top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.menu nav{display:flex;flex-direction:column;gap:6px;margin-top:48px}
+.menu nav a{font:700 40px/1.2 Montserrat,sans-serif;letter-spacing:-.04em}
+.menu .btn{margin-top:auto}
+/* footer */
+.foot{background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px max(var(--m),calc((100% - 1344px)/2))}
+.foot .logo{font-size:12.8px;opacity:.35}
+.foot .soc{display:flex;gap:20px}.foot .soc a{opacity:.45;display:grid;place-items:center;min-width:24px;min-height:24px}.foot .soc a:hover{opacity:1}
+.foot .legal{display:flex;gap:18px;font:400 9px/1.4 Poppins,sans-serif;letter-spacing:.08em}
+.foot .legal span:first-child{opacity:.3}.foot .legal span:last-child{opacity:.45}
+@media (max-width:760px){.foot{flex-direction:column;padding:32px 20px 36px;gap:16px;text-align:center}.foot .logo{font-size:14px}.foot .legal{flex-direction:column;gap:8px}}
+/* cards */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px 24px}
+@media (max-width:1000px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.grid3{grid-template-columns:minmax(0,1fr);gap:48px}}
+.card{display:flex;flex-direction:column;gap:18px}
+.cover{position:relative;aspect-ratio:16/10;background:#F0F0F0;overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card:hover .cover img{transform:scale(1.03)}
+.cover.num{background:var(--ink);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:28px}
+.cover.num b{font:700 clamp(40px,4vw,56px)/1 Montserrat,sans-serif;letter-spacing:-.04em}
+.cover.num .lbl{opacity:.45}
+.card h3{font-weight:600;font-size:22px;line-height:1.25;letter-spacing:-.02em}
+.card p{font-size:15px;line-height:1.6;opacity:.6}
+.card .go{font:500 11px/1.2 Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.card .go .ar{display:inline-block;transition:transform .25s}
+.card:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.card:hover .go .ar{transform:translateX(4px)}
+.card[hidden]{display:none}
+/* CTA */
+.cta{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;border-top:1px solid var(--hair)}
+.cta h2{font-size:clamp(36px,3.9vw,56px);line-height:1;letter-spacing:-.04em}
+@media (max-width:760px){.cta{flex-direction:column;align-items:stretch}}

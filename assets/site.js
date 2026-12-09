@@ -159,10 +159,12 @@ if (bk && bk.dataset.api) {
     const name = f.elements.name.value.trim(), email = f.elements.email.value.trim();
     if (!name) { err.textContent = 'Add your name.'; f.elements.name.focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Check your email address.'; f.elements.email.focus(); return; }
+    const note = f.elements.note.value.trim();
+    if (note.length < 10) { err.textContent = 'Tell me a little bit about the project.'; f.elements.note.focus(); return; }
     err.textContent = ''; btn.disabled = true; btn.textContent = 'Booking…';
     try {
       const r = await fetch(api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: JSON.stringify({start: pickedSlot.toISOString(), name, email, note: f.elements.note.value.trim(), website: f.elements.website.value})});
+        body: JSON.stringify({start: pickedSlot.toISOString(), name, email, note, website: f.elements.website.value})});
       const j = await r.json();
       if (j.ok) {
         show(bk.querySelector('.bk-grid'), false); show(f, false); show($('bk-done'), true);

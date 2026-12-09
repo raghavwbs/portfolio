@@ -1,11 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
-  <meta charset="UTF-8">
-  <title>Book a Call — Raghav</title>
-  <meta name="robots" content="noindex">
-  <meta http-equiv="refresh" content="0;url=https://calendar.app.google/MoW1h2CuBDCBLCjPA">
-  <script>window.location.replace("https://calendar.app.google/MoW1h2CuBDCBLCjPA");</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a call · Raghav</title>
+<meta name="claude:search" content="A preview of Raghav's portfolio website rebuilt in a monochrome design: home page, a filterable work page and six marketing case studies with results. Black hero sections, white pages, hairline rules and big numbers, like a printed portfolio book.">
+<meta name="description" content="Book a 30 minute call with Raghav on Google Meet. Pick a time and tell him a little about your project.">
+<link rel="icon" href="media/favicon.ico/favicon-32x32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/site.css?v=mxgkj3kj">
+<link rel="stylesheet" href="assets/home.css?v=mxgkj3kj">
+<link rel="stylesheet" href="assets/case.css?v=mxgkj3kj">
 </head>
-<body></body>
-</html>
+<body><header class="nav solid">
+<a class="logo" href="index.html" aria-label="Raghav, home">RAGHAV<i>.</i></a>
+<nav class="links" aria-label="Main"><a href="index.html#services">Services</a><a href="work.html">Work</a><a href="#">Blog</a><a href="index.html#contact">Contact</a><a class="book" href="call.html">Book a call <span class="ar">↗</span></a></nav>
+<button class="menu-btn" data-menu="open" aria-label="Open menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
+</header>
+<main>
+<div class="whead"><h1>Book a call</h1><p>30 minutes on Google Meet. Tell me a little bit about the project and I'll come to the call prepared.</p></div>
+<section class="band call-grid">
+<div class="call-info">
+<ol class="steps">
+<li><span class="lbl">01</span><b>Pick a time.</b><p>Times show in your time zone.</p></li>
+<li><span class="lbl">02</span><b>Tell me about the project.</b><p>A few lines is plenty: what you're working on and what you'd like from the call.</p></li>
+<li><span class="lbl">03</span><b>Get the invite.</b><p>A calendar invite with the Google Meet link lands in your inbox straight away.</p></li>
+</ol>
+<div class="mail"><span class="lbl">Prefer email?</span><a href="mailto:contact@raghavg.me">contact@raghavg.me</a></div>
+</div>
+<div class="booking" id="book" data-api="https://script.google.com/macros/s/AKfycbyL6Eg2c4fRzPkKUNDWizxoNqTRGWm6TpQGBHGDhF6-AMFmAAckb1G-KP1-NOFf0s0mEw/exec">
+<div class="bk-top"><h3>30 min intro call</h3><span class="lbl">Google Meet · <span id="bk-tz">Europe/London</span></span></div>
+<div class="bk-live" hidden>
+<div class="bk-grid">
+<div class="bk-cal"><div class="bk-month"><b id="bk-mlabel"></b><span><button type="button" id="bk-prev" aria-label="Previous month">‹</button><button type="button" id="bk-next" aria-label="Next month">›</button></span></div>
+<div class="bk-dow" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+<div class="bk-days" id="bk-days" role="grid"></div></div>
+<div class="bk-slots"><span class="lbl" id="bk-dlabel">Pick a day</span><div class="bk-times" id="bk-times"></div></div>
+</div>
+<form class="bk-form" id="bk-form" hidden novalidate>
+<p class="bk-pick" id="bk-pick"></p>
+<label>Name<input name="name" required autocomplete="name" maxlength="80"></label>
+<label>Email<input name="email" type="email" required autocomplete="email" maxlength="120"></label>
+<label>What's it about?<i>Tell me a little bit about the project.</i><textarea name="note" rows="4" maxlength="600" required placeholder="What you're working on, and what you'd like from the call"></textarea></label>
+<input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="bk-actions"><button type="button" class="btn" id="bk-back"><span class="ar">←</span> Back</button><button class="btn dark" type="submit" id="bk-submit">Confirm booking <span class="ar">→</span></button></div>
+<p class="bk-err" id="bk-err" role="alert"></p>
+</form>
+<div class="bk-done" id="bk-done" hidden><span class="lbl">Booked</span><h3>You're booked.</h3><p id="bk-done-text"></p><a class="btn dark" id="bk-meet" href="#" hidden>Open Google Meet <span class="ar">↗</span></a></div>
+</div>
+<div class="bk-fallback"><p style="font-size:15px;opacity:.6">Pick a time that suits you. The calendar opens in Google, and you get a Meet link straight away.</p>
+<a class="btn dark" href="https://calendar.app.google/MzfuYabLi8dWHu29A">Open the booking page <span class="ar">↗</span></a></div>
+<small>Calendar not loading? <a href="https://calendar.app.google/MzfuYabLi8dWHu29A">Open the booking page <span class="ar">↗</span></a></small>
+</div>
+</section>
+</main><footer class="foot"><span class="logo">RAGHAV.</span>
+<div class="soc"><a href="https://www.linkedin.com/in/raghav2003" aria-label="LinkedIn"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.07" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.67 5.33a4 4 0 0 1 4 4V14H12V9.33a1.33 1.33 0 0 0-2.67 0V14H6.67V9.33a4 4 0 0 1 4-4ZM1.33 6H4v8H1.33zM4 2.67a1.33 1.33 0 1 1-2.67 0 1.33 1.33 0 0 1 2.67 0Z"/></svg></a><a href="https://www.instagram.com/wthraghav" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.07" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.67 1.33h6.66a3.33 3.33 0 0 1 3.34 3.34v6.66a3.33 3.33 0 0 1-3.34 3.34H4.67a3.33 3.33 0 0 1-3.34-3.34V4.67a3.33 3.33 0 0 1 3.34-3.34Z"/><path d="M10.67 7.58a2.67 2.67 0 1 1-2.25-2.25 2.67 2.67 0 0 1 2.25 2.25ZM11.67 4.33h.01"/></svg></a><a href="https://x.com/wthraghav" aria-label="X"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.07" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.67 2.67 10.49 13.33h2.84L5.51 2.67zM2.67 13.33l4.51-4.51M8.82 7.18l4.51-4.51"/></svg></a></div>
+<div class="legal"><span>© 2026 Raghav. All rights reserved.</span><span>Privacy</span></div></footer>
+<div class="menu" id="menu" role="dialog" aria-label="Menu">
+<div class="top"><span class="logo">RAGHAV<i>.</i></span><button class="menu-btn" style="display:grid" data-menu="close" aria-label="Close menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+<nav><a href="index.html#services">Services</a><a href="work.html">Work</a><a href="#">Blog</a><a href="index.html#contact">Contact</a></nav>
+<a class="btn white" href="call.html">Book a 30 min call <span class="ar">→</span></a>
+</div>
+<script src="assets/site.js?v=mxgkj3kj"></script>
+</body></html>

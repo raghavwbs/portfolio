@@ -106,3 +106,15 @@
 .booking.live .bk-fallback{display:none}
 .booking .slots{display:none}
 @media (max-width:600px){.bk-grid{grid-template-columns:minmax(0,1fr)}.bk-cal{border-right:0;border-bottom:1px solid var(--hair);padding-right:0}.bk-slots{padding-left:0}.bk-times{grid-template-columns:repeat(4,minmax(0,1fr));max-height:none}.booking{padding:24px 20px}}
+/* book a call page */
+.call-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;padding-top:0;align-items:start}
+.steps{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--hair)}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;padding:24px 0;border-top:1px solid var(--hair)}
+.steps .lbl{grid-row:span 2;opacity:.45;padding-top:4px}
+.steps b{font:600 20px/1.3 Montserrat,sans-serif;letter-spacing:-.02em}
+.steps p{font-size:15px;line-height:1.6;opacity:.6}
+.call-info .mail{margin-top:32px;display:flex;flex-direction:column;gap:6px}.call-info .mail a{font:400 18px/1.4 Poppins,sans-serif}
+.call-grid .booking{padding:40px}
+.bk-form label i{display:block;margin-top:2px}
+.bk-form textarea::placeholder{color:rgba(10,10,10,.35)}
+@media (max-width:900px){.call-grid{grid-template-columns:minmax(0,1fr);gap:40px}.call-grid .booking{padding:24px 20px}}

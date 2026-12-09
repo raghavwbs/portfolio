@@ -172,7 +172,7 @@ if (bk && bk.dataset.api) {
         if (j.meet) { $('bk-meet').href = j.meet; show($('bk-meet'), true); }
         return;
       }
-      err.textContent = {taken: 'That time just went. Pick another one.', limit: 'You already have a call booked. Check your inbox for the invite.', invalid: 'Check your name and email.'}[j.error] || 'Something went wrong. Use the booking page link below.';
+      err.textContent = {taken: 'That time just went. Pick another one.', limit: 'You already have a call booked. Check your inbox for the invite.', invalid: 'Check your name and email.', note: 'Tell me a little bit about the project.'}[j.error] || 'Something went wrong. Use the booking page link below.';
       if (j.error === 'taken') { pickedSlot = null; show(f, false); await load(); }
     } catch (x) {
       err.textContent = 'Something went wrong. Use the booking page link below.';

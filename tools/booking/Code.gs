@@ -1,7 +1,7 @@
 /**
  * raghavg.me booking backend.
  * GET  ?action=slots  -> free 30 min slots from your Google Calendar
- * POST {start,name,email,note}  -> books the slot, adds a Google Meet link,
+ * POST {start,name,email,note}  -> needs a short project note, books the slot, adds a Google Meet link,
  *                                  invites the visitor and emails you.
  * Deploy: Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
  */
@@ -42,6 +42,7 @@ function doPost(e) {
   const email = String(b.email || '').trim().toLowerCase().slice(0, 120);
   const note = String(b.note || '').trim().slice(0, 600);
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ok: false, error: 'invalid'});
+  if (note.length < 10) return json_({ok: false, error: 'note'});          // project details are required
   const start = new Date(b.start);
   if (isNaN(start)) return json_({ok: false, error: 'invalid'});
   if (!candidates_().some(d => d.getTime() === start.getTime())) return json_({ok: false, error: 'taken'});

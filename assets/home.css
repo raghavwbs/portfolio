@@ -73,3 +73,36 @@
 .booking .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.booking .slots span{border:1px solid rgba(0,0,0,.12);padding:12px 0;text-align:center;font:400 13px/1 Poppins,sans-serif}
 .booking small{font-size:12px;opacity:.5}
 @media (max-width:860px){.contact{grid-template-columns:minmax(0,1fr)}.contact .mail{margin-top:28px}}
+/* booking widget */
+.booking .bk-top{display:flex;flex-direction:column;gap:6px}
+.bk-live{display:flex;flex-direction:column;gap:20px}
+.bk-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);border-top:1px solid var(--hair)}
+.bk-cal{padding:20px 20px 4px 0;border-right:1px solid var(--hair)}
+.bk-month{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.bk-month b{font:500 13px/1 Poppins,sans-serif}
+.bk-month button{width:32px;height:32px;border:0;background:none;font:300 18px/1 Poppins,sans-serif;cursor:pointer;color:var(--ink)}.bk-month button:disabled{opacity:.2;cursor:default}
+.bk-dow,.bk-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.bk-dow span{font:400 9.5px/2 Poppins,sans-serif;letter-spacing:.12em;opacity:.45}
+.bk-days button,.bk-days span{aspect-ratio:1;max-height:40px;display:grid;place-items:center;font:400 13px/1 Poppins,sans-serif;border:0;background:none;color:var(--ink);opacity:.25}
+.bk-days button{opacity:1;cursor:pointer;border:1px solid transparent;transition:background .2s,color .2s}
+.bk-days button:hover{border-color:rgba(0,0,0,.2)}
+.bk-days button[aria-pressed=true]{background:var(--ink);color:#fff}
+.bk-slots{padding:20px 0 4px 20px;display:flex;flex-direction:column;gap:12px}
+.bk-times{display:flex;flex-direction:column;gap:8px}
+.bk-times button{min-height:44px;border:1px solid rgba(0,0,0,.12);background:#fff;font:400 13px/1 Poppins,sans-serif;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+.bk-times button:hover,.bk-times button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bk-times p{font-size:13px;opacity:.5}
+.bk-form{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--hair);padding-top:20px}
+.bk-pick{font:500 15px/1.4 Poppins,sans-serif}
+.bk-form label{display:flex;flex-direction:column;gap:6px;font:400 10.5px/1.4 Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(10,10,10,.6)}
+.bk-form label i{font-style:normal;opacity:.6;text-transform:none;letter-spacing:0}
+.bk-form input,.bk-form textarea{font:300 16px/1.4 Poppins,sans-serif;color:var(--ink);border:1px solid rgba(0,0,0,.15);padding:12px 14px;background:#fff;border-radius:0;text-transform:none;letter-spacing:0;resize:vertical}
+.bk-form input:focus,.bk-form textarea:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.bk-form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.bk-actions{display:flex;gap:8px}.bk-actions .btn{padding-inline:18px;white-space:nowrap}.bk-actions .btn.dark{flex:1}
+.bk-err{font-size:13px;color:#B3261E;min-height:1em}
+.bk-done{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--hair);padding-top:20px}
+.bk-done h3{font-size:28px}.bk-done p{font-size:15px;opacity:.7}
+.booking small a{text-decoration:underline;text-underline-offset:3px}
+.booking.live .bk-fallback{display:none}
+.booking .slots{display:none}
+@media (max-width:600px){.bk-grid{grid-template-columns:minmax(0,1fr)}.bk-cal{border-right:0;border-bottom:1px solid var(--hair);padding-right:0}.bk-slots{padding-left:0}.bk-times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.booking{padding:24px 20px}}

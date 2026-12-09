@@ -1,0 +1,121 @@
+/**
+ * raghavg.me booking backend.
+ * GET  ?action=slots  -> free 30 min slots from your Google Calendar
+ * POST {start,name,email,note}  -> books the slot, adds a Google Meet link,
+ *                                  invites the visitor and emails you.
+ * Deploy: Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
+ */
+const CONFIG = {
+  CALENDAR_ID: 'primary',              // the calendar that gets the bookings
+  BUSY_CALENDARS: ['primary'],         // calendars checked for clashes (add more ids if shared with you)
+  TIMEZONE: 'Europe/London',
+  WORKDAYS: [1, 2, 3, 4, 5],           // 1 = Monday ... 7 = Sunday
+  SLOT_TIMES: ['10:00', '11:30', '14:00', '16:30'],
+  DURATION_MIN: 30,
+  DAYS_AHEAD: 21,
+  MIN_NOTICE_HOURS: 12,
+  MAX_BOOKINGS_PER_EMAIL: 2,           // per 6 hours, stops spam filling the calendar
+  TITLE: 'Intro call: Raghav x {name}',
+};
+
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) || 'slots';
+  if (action !== 'slots') return json_({ok: false, error: 'unknown_action'});
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('slots');
+  if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
+  const out = JSON.stringify({ok: true, tz: CONFIG.TIMEZONE, duration: CONFIG.DURATION_MIN, slots: freeSlots_().map(d => d.toISOString())});
+  cache.put('slots', out, 120);
+  return ContentService.createTextOutput(out).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  let b;
+  try { b = JSON.parse(e.postData.contents); } catch (err) { return json_({ok: false, error: 'bad_request'}); }
+  if (b.website) return json_({ok: true});                     // honeypot: bots fill the hidden field
+  const name = String(b.name || '').trim().slice(0, 80);
+  const email = String(b.email || '').trim().toLowerCase().slice(0, 120);
+  const note = String(b.note || '').trim().slice(0, 600);
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ok: false, error: 'invalid'});
+  const start = new Date(b.start);
+  if (isNaN(start)) return json_({ok: false, error: 'invalid'});
+  if (!candidates_().some(d => d.getTime() === start.getTime())) return json_({ok: false, error: 'taken'});
+  const end = new Date(start.getTime() + CONFIG.DURATION_MIN * 60000);
+
+  const cache = CacheService.getScriptCache();
+  const key = 'n:' + email;
+  const count = Number(cache.get(key) || 0);
+  if (count >= CONFIG.MAX_BOOKINGS_PER_EMAIL) return json_({ok: false, error: 'limit'});
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    if (busy_(start, end).some(x => start.getTime() < x.end && end.getTime() > x.start)) return json_({ok: false, error: 'taken'});
+    const ev = Calendar.Events.insert({
+      summary: CONFIG.TITLE.replace('{name}', name),
+      description: 'Booked from raghavg.me\n\nName: ' + name + '\nEmail: ' + email + (note ? '\n\nWhat it\'s about:\n' + note : ''),
+      start: {dateTime: start.toISOString(), timeZone: CONFIG.TIMEZONE},
+      end: {dateTime: end.toISOString(), timeZone: CONFIG.TIMEZONE},
+      attendees: [{email: email, displayName: name}],
+      conferenceData: {createRequest: {requestId: Utilities.getUuid(), conferenceSolutionKey: {type: 'hangoutsMeet'}}},
+      reminders: {useDefault: true},
+    }, CONFIG.CALENDAR_ID, {conferenceDataVersion: 1, sendUpdates: 'all'});
+    cache.put(key, String(count + 1), 21600);
+    cache.remove('slots');
+    const when = Utilities.formatDate(start, CONFIG.TIMEZONE, 'EEE d MMM, HH:mm');
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'New intro call: ' + name + ', ' + when,
+      name + ' (' + email + ') booked a 30 min call for ' + when + ' (London time).\n\n' +
+      (note ? 'What it\'s about:\n' + note + '\n\n' : '') + 'Meet: ' + (ev.hangoutLink || 'see the calendar event') + '\n' + ev.htmlLink);
+    return json_({ok: true, start: start.toISOString(), end: end.toISOString(), meet: ev.hangoutLink || ''});
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// every slot in the window that matches the rules, ignoring clashes
+function candidates_() {
+  const now = Date.now(), seen = {}, out = [];
+  for (let d = 0; d <= CONFIG.DAYS_AHEAD + 1; d++) {
+    const day = new Date(now + d * 864e5);
+    const ymd = Utilities.formatDate(day, CONFIG.TIMEZONE, 'yyyy-MM-dd');
+    if (seen[ymd]) continue; seen[ymd] = 1;
+    const dow = Number(Utilities.formatDate(day, CONFIG.TIMEZONE, 'u'));
+    if (CONFIG.WORKDAYS.indexOf(dow) < 0) continue;
+    CONFIG.SLOT_TIMES.forEach(hm => {
+      const s = Utilities.parseDate(ymd + ' ' + hm, CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm');
+      if (s.getTime() >= now + CONFIG.MIN_NOTICE_HOURS * 36e5 && s.getTime() <= now + CONFIG.DAYS_AHEAD * 864e5) out.push(s);
+    });
+  }
+  return out;
+}
+
+function freeSlots_() {
+  const c = candidates_();
+  if (!c.length) return [];
+  const last = new Date(c[c.length - 1].getTime() + CONFIG.DURATION_MIN * 60000);
+  const busy = busy_(c[0], last);
+  return c.filter(s => {
+    const e = s.getTime() + CONFIG.DURATION_MIN * 60000;
+    return !busy.some(b => s.getTime() < b.end && e > b.start);
+  });
+}
+
+function busy_(from, to) {
+  const res = Calendar.Freebusy.query({
+    timeMin: from.toISOString(), timeMax: to.toISOString(), timeZone: CONFIG.TIMEZONE,
+    items: CONFIG.BUSY_CALENDARS.map(id => ({id: id})),
+  });
+  const out = [];
+  Object.keys(res.calendars || {}).forEach(id => (res.calendars[id].busy || []).forEach(b =>
+    out.push({start: new Date(b.start).getTime(), end: new Date(b.end).getTime()})));
+  return out;
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Run this once from the editor to check it works and to approve access.
+function testSlots() {
+  Logger.log(freeSlots_().slice(0, 8).map(d => Utilities.formatDate(d, CONFIG.TIMEZONE, 'EEE d MMM HH:mm')));
+}

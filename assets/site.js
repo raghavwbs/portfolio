@@ -99,4 +99,86 @@ if (chips.length) {
   }));
   addEventListener('hashchange', fromHash); fromHash();
 }
+
+// booking widget: free slots from Google Calendar via the Apps Script web app
+const bk = document.getElementById('book');
+if (bk && bk.dataset.api) {
+  const api = bk.dataset.api, $ = id => document.getElementById(id);
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/London';
+  const dayKey = d => d.toLocaleDateString('en-CA', {timeZone: tz});
+  const fmtTime = d => d.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: tz});
+  const fmtDay = d => d.toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: tz});
+  let byDay = {}, months = [], mi = 0, pickedDay = null, pickedSlot = null;
+  const show = (el, on) => { el.hidden = !on; };
+  const load = async () => {
+    const r = await fetch(api + '?action=slots', {cache: 'no-store'});
+    const j = await r.json();
+    if (!j.ok) throw new Error('slots');
+    byDay = {};
+    j.slots.map(s => new Date(s)).forEach(d => { (byDay[dayKey(d)] = byDay[dayKey(d)] || []).push(d); });
+    const keys = Object.keys(byDay).sort();
+    months = [...new Set(keys.map(k => k.slice(0, 7)))];
+    if (!months.length) months = [dayKey(new Date()).slice(0, 7)];
+    mi = Math.min(mi, months.length - 1);
+    if (pickedDay && !byDay[pickedDay]) pickedDay = null;
+    renderMonth(); renderSlots();
+  };
+  const renderMonth = () => {
+    const [y, m] = months[mi].split('-').map(Number);
+    const first = new Date(Date.UTC(y, m - 1, 1)), days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    $('bk-mlabel').textContent = first.toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'});
+    $('bk-prev').disabled = mi === 0; $('bk-next').disabled = mi >= months.length - 1;
+    const lead = (first.getUTCDay() + 6) % 7, cells = [];
+    for (let i = 0; i < lead; i++) cells.push('<span></span>');
+    for (let d = 1; d <= days; d++) {
+      const k = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      cells.push(byDay[k] ? `<button type="button" data-day="${k}" aria-pressed="${k === pickedDay}" aria-label="${k}">${d}</button>` : `<span>${d}</span>`);
+    }
+    $('bk-days').innerHTML = cells.join('');
+  };
+  const renderSlots = () => {
+    const list = pickedDay ? byDay[pickedDay] : null;
+    $('bk-dlabel').textContent = list ? fmtDay(list[0]) : (Object.keys(byDay).length ? 'Pick a day' : 'No free times in the next three weeks');
+    $('bk-times').innerHTML = list ? list.map(d => `<button type="button" data-t="${d.toISOString()}" aria-pressed="${pickedSlot && pickedSlot.getTime() === d.getTime()}">${fmtTime(d)}</button>`).join('') : '<p>Times show in your time zone.</p>';
+  };
+  $('bk-prev').addEventListener('click', () => { if (mi > 0) { mi--; renderMonth(); } });
+  $('bk-next').addEventListener('click', () => { if (mi < months.length - 1) { mi++; renderMonth(); } });
+  $('bk-days').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pickedDay = b.dataset.day; pickedSlot = null; renderMonth(); renderSlots(); });
+  $('bk-times').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    pickedSlot = new Date(b.dataset.t); renderSlots();
+    $('bk-pick').textContent = `${fmtDay(pickedSlot)}, ${fmtTime(pickedSlot)} (${tz.replace(/_/g, ' ')})`;
+    show($('bk-form'), true); $('bk-err').textContent = '';
+    $('bk-form').scrollIntoView({block: 'nearest', behavior: reduce ? 'auto' : 'smooth'});
+    $('bk-form').elements.name.focus({preventScroll: true});
+  });
+  $('bk-back').addEventListener('click', () => { pickedSlot = null; show($('bk-form'), false); renderSlots(); });
+  $('bk-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, err = $('bk-err'), btn = $('bk-submit');
+    const name = f.elements.name.value.trim(), email = f.elements.email.value.trim();
+    if (!name) { err.textContent = 'Add your name.'; f.elements.name.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Check your email address.'; f.elements.email.focus(); return; }
+    err.textContent = ''; btn.disabled = true; btn.textContent = 'Booking…';
+    try {
+      const r = await fetch(api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify({start: pickedSlot.toISOString(), name, email, note: f.elements.note.value.trim(), website: f.elements.website.value})});
+      const j = await r.json();
+      if (j.ok) {
+        show(bk.querySelector('.bk-grid'), false); show(f, false); show($('bk-done'), true);
+        $('bk-done-text').textContent = `${fmtDay(pickedSlot)} at ${fmtTime(pickedSlot)}. The calendar invite with the Google Meet link is on its way to ${email}.`;
+        if (j.meet) { $('bk-meet').href = j.meet; show($('bk-meet'), true); }
+        return;
+      }
+      err.textContent = {taken: 'That time just went. Pick another one.', limit: 'You already have a call booked. Check your inbox for the invite.', invalid: 'Check your name and email.'}[j.error] || 'Something went wrong. Use the booking page link below.';
+      if (j.error === 'taken') { pickedSlot = null; show(f, false); await load(); }
+    } catch (x) {
+      err.textContent = 'Something went wrong. Use the booking page link below.';
+    } finally {
+      btn.disabled = false; btn.innerHTML = 'Confirm booking <span class="ar">→</span>';
+    }
+  });
+  $('bk-tz').textContent = tz.replace(/_/g, ' ');
+  load().then(() => { bk.classList.add('live'); show(bk.querySelector('.bk-live'), true); }).catch(() => {});
+}
 }

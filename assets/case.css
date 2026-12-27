@@ -1,7 +1,7 @@
 /* work page */
 .whead{display:flex;justify-content:space-between;align-items:flex-end;gap:calc(32*var(--u));padding:calc(96*var(--u)) max(var(--m),calc((100% - calc(1344*var(--u)))/2)) calc(48*var(--u))}
 .whead h1{font-size:clamp(calc(64*var(--u)),8.4vw,calc(120*var(--u)));line-height:.9;letter-spacing:-.045em}
-.whead p{max-width:calc(440*var(--u));font-size:calc(18*var(--u));line-height:1.5;opacity:.55}
+.whead p{max-width:calc(440*var(--u));font-size:calc(18*var(--u));line-height:1.5;opacity:.62}
 .filters{display:flex;justify-content:space-between;align-items:center;gap:calc(16*var(--u));padding:0 max(var(--m),calc((100% - calc(1344*var(--u)))/2)) calc(56*var(--u))}
 .chips{display:flex;gap:calc(8*var(--u));flex-wrap:wrap}
 .chip{min-height:calc(36*var(--u));padding:calc(9*var(--u)) calc(18*var(--u));font:400 calc(10.5*var(--u))/1.4 Poppins,sans-serif;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(0,0,0,.15);background:#fff;color:rgba(10,10,10,.6);cursor:pointer;transition:background .2s,color .2s}

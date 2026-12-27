@@ -3,12 +3,18 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // mobile menu
 const menu = document.getElementById('menu');
-document.querySelectorAll('[data-menu]').forEach(b => b.addEventListener('click', () => {
-  const open = b.dataset.menu === 'open';
+const menuBtn = document.querySelector('[data-menu=open]');
+const setMenu = (open, refocus) => {
   menu.classList.toggle('open', open);
   document.body.style.overflow = open ? 'hidden' : '';
-}));
-menu && menu.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => { menu.classList.remove('open'); document.body.style.overflow = ''; }));
+  menuBtn.setAttribute('aria-expanded', open);
+  if (open) menu.querySelector('[data-menu=close]').focus({preventScroll: true}); else if (refocus) menuBtn.focus({preventScroll: true});
+};
+if (menu && menuBtn) {
+  document.querySelectorAll('[data-menu]').forEach(b => b.addEventListener('click', () => setMenu(b.dataset.menu === 'open', true)));
+  menu.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.contains('open')) setMenu(false, true); });
+}
 
 // hero particles: white dots in 3D, drift up, tilt toward the cursor
 const cv = document.querySelector('.hero canvas');
@@ -41,13 +47,6 @@ if (cv && !reduce) {
   };
   requestAnimationFrame(tick);
 }
-
-// service tiles: tap to show the one-liner on phones
-document.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => {
-  const was = t.classList.contains('open');
-  document.querySelectorAll('.tile.open').forEach(o => o.classList.remove('open'));
-  if (!was) t.classList.add('open');
-}));
 
 // testimonials: pinned on wide screens, one quote at a time, bars fill with scroll
 const tst = document.querySelector('.tst');
@@ -82,12 +81,15 @@ if (reel) {
   const track = reel.querySelector('.track'), set = track.querySelector('.set');
   const unit = () => Math.max(1, Math.min(innerWidth / 1440, innerHeight / 680)); // same as --u in site.css
   const speed = () => 43 * unit(); // px a second
+  const phone = matchMedia('(max-width: 760px)').matches; // phones get 15 second cuts, about a fifth of the data
+  const saver = navigator.connection && navigator.connection.saveData; // data saver on: stills only
   const io = new IntersectionObserver(es => es.forEach(e => {
     const v = e.target;
     if (!e.isIntersecting) { v.pause(); delete v.dataset.on; return; }
+    if (saver) return;
     if (!v.src) {
-      v.addEventListener('loadedmetadata', () => { v.currentTime = +v.dataset.start || 0; }, {once: true});
-      v.src = v.dataset.src;
+      if (!phone) v.addEventListener('loadedmetadata', () => { v.currentTime = +v.dataset.start || 0; }, {once: true});
+      v.src = phone ? v.dataset.src.replace('/reel/', '/reel/m/') : v.dataset.src;
     }
     if (!reduce && !reel.classList.contains('held')) v.play().catch(() => {});
     v.dataset.on = '1';
@@ -109,6 +111,42 @@ if (reel) {
     fill(); addEventListener('resize', fill);
   }
 
+  // touch: swipe the row either way. It glides to a stop, then carries on by itself
+  const view = reel.querySelector('.view');
+  let drag = null, glide = 0, swiped = 0;
+  const move = px => {
+    const a = track.getAnimations()[0]; if (!a) return;
+    const len = set.getBoundingClientRect().width / speed() * 1000;
+    a.currentTime = (((a.currentTime - px / speed() * 1000) % len) + len) % len;
+  };
+  view.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' || reduce || !e.isPrimary) return;
+    cancelAnimationFrame(glide); reel.classList.add('swipe');
+    drag = {x0: e.clientX, x: e.clientX, t: e.timeStamp, v: 0, on: false};
+  });
+  view.addEventListener('pointermove', e => {
+    if (!drag || !e.isPrimary) return;
+    if (!drag.on) {
+      if (Math.abs(e.clientX - drag.x0) < 8) return;
+      drag.on = true; drag.x = e.clientX; view.setPointerCapture(e.pointerId);
+    }
+    const dx = e.clientX - drag.x, dt = Math.max(1, e.timeStamp - drag.t);
+    move(dx); drag.v = drag.v * 0.6 + dx / dt * 0.4; drag.x = e.clientX; drag.t = e.timeStamp;
+  });
+  const drop = e => {
+    if (!drag || !e.isPrimary) return;
+    let v = e.timeStamp - drag.t > 80 ? 0 : drag.v, last = performance.now();
+    if (drag.on) swiped = last;
+    drag = null;
+    const step = now => {
+      const dt = Math.min(40, now - last); last = now;
+      move(v * dt); v *= Math.pow(0.994, dt);
+      if (Math.abs(v) > 0.05) glide = requestAnimationFrame(step); else reel.classList.remove('swipe');
+    };
+    glide = requestAnimationFrame(step);
+  };
+  view.addEventListener('pointerup', drop); view.addEventListener('pointercancel', drop);
+
   // keyboard: bring the focused clip into view, the loop is paused by then
   set.addEventListener('focusin', e => {
     const clip = e.target.closest('.clip'), a = track.getAnimations()[0];
@@ -122,11 +160,11 @@ if (reel) {
   const film = box.querySelector('video'), big = box.querySelector('.big');
   let from = null, byKey = false;
   reel.addEventListener('click', e => {
-    const b = e.target.closest('.vid'); if (!b) return;
+    const b = e.target.closest('.vid'); if (!b || performance.now() - swiped < 350) return;
     from = b; byKey = e.detail === 0;
     reel.classList.add('held'); track.querySelectorAll('video').forEach(v => v.pause());
     film.controls = false; film.poster = b.querySelector('video').poster; film.src = b.dataset.full;
-    big.hidden = false; dlg.setAttribute('aria-label', b.getAttribute('aria-label').replace('Open the ', ''));
+    big.hidden = false; dlg.setAttribute('aria-label', b.getAttribute('aria-label').replace(/^Open (the )?/, ''));
     document.body.style.overflow = 'hidden'; dlg.showModal(); big.focus({preventScroll: true});
     if (reduce) return;
     const r = b.getBoundingClientRect(), t = box.getBoundingClientRect(), s = r.width / t.width;
@@ -212,7 +250,7 @@ if (bk && bk.dataset.api) {
   };
   $('bk-prev').addEventListener('click', () => { if (mi > 0) { mi--; renderMonth(); } });
   $('bk-next').addEventListener('click', () => { if (mi < months.length - 1) { mi++; renderMonth(); } });
-  $('bk-days').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pickedDay = b.dataset.day; pickedSlot = null; renderMonth(); renderSlots(); });
+  $('bk-days').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pickedDay = b.dataset.day; pickedSlot = null; renderMonth(); renderSlots(); bk.querySelector('.bk-slots').scrollIntoView({block: 'nearest', behavior: reduce ? 'auto' : 'smooth'}); });
   $('bk-times').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     pickedSlot = new Date(b.dataset.t); renderSlots();
@@ -250,7 +288,8 @@ if (bk && bk.dataset.api) {
     }
   });
   $('bk-tz').textContent = tz.replace(/_/g, ' ');
-  load().then(() => { bk.classList.add('live'); show(bk.querySelector('.bk-live'), true); }).catch(() => {});
+  bk.classList.add('loading');
+  load().then(() => { bk.classList.add('live'); show(bk.querySelector('.bk-live'), true); }).catch(() => {}).finally(() => bk.classList.remove('loading'));
 }
 
 // contact form: emails contact@raghavg.me through the same script. If that fails, offers the message as a ready email

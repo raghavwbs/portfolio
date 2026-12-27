@@ -201,6 +201,13 @@ if (chips.length) {
 
 // booking widget: free slots from Google Calendar via the Apps Script web app
 const bk = document.getElementById('book');
+// emails contact@raghavg.me through Web3Forms. data-mail is the public form key, not a secret.
+// Not sent from the Apps Script: Zoho blocks mail Google sends as contact@raghavg.me to itself
+const sendMail = async (subject, fields) => {
+  const r = await fetch('https://api.web3forms.com/submit', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+    body: JSON.stringify({access_key: bk.dataset.mail, subject, from_name: 'raghavg.me', ...fields})});
+  if (!r.ok || !(await r.json()).success) throw new Error('mail');
+};
 if (bk && bk.dataset.api) {
   const api = bk.dataset.api, $ = id => document.getElementById(id);
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/London';
@@ -277,6 +284,10 @@ if (bk && bk.dataset.api) {
         show(bk.querySelector('.bk-grid'), false); show(f, false); show($('bk-done'), true);
         $('bk-done-text').textContent = `${fmtDay(pickedSlot)} at ${fmtTime(pickedSlot)}. The calendar invite with the Google Meet link is on its way to ${email}.`;
         if (j.meet) { $('bk-meet').href = j.meet; show($('bk-meet'), true); }
+        if (!f.elements.website.value) { // alert for Raghav, the booking is already in the calendar if this fails
+          const when = pickedSlot.toLocaleString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London'});
+          sendMail(`New intro call: ${name}, ${when}`, {name, email, replyto: email, 'Call time (London)': when, 'Google Meet': j.meet || 'See the calendar event', 'Project details': note}).catch(() => {});
+        }
         return;
       }
       err.textContent = {taken: 'That time just went. Pick another one.', limit: 'You already have a call booked. Check your inbox for the invite.', invalid: 'Check your name and email.', note: 'Tell me a little bit about the project.'}[j.error] || 'Something went wrong. Use the booking page link below.';
@@ -292,9 +303,9 @@ if (bk && bk.dataset.api) {
   load().then(() => { bk.classList.add('live'); show(bk.querySelector('.bk-live'), true); }).catch(() => {}).finally(() => bk.classList.remove('loading'));
 }
 
-// contact form: emails contact@raghavg.me through the same script. If that fails, offers the message as a ready email
+// contact form: emails contact@raghavg.me. If that fails, offers the message as a ready email
 const mf = document.getElementById('msg-form');
-if (mf && bk && bk.dataset.api) {
+if (mf && bk) {
   const $ = id => document.getElementById(id), err = $('msg-err'), btn = $('msg-submit'), el = mf.elements;
   mf.addEventListener('input', () => { $('msg-mail').hidden = true; err.textContent = ''; });
   mf.addEventListener('submit', async e => {
@@ -306,9 +317,7 @@ if (mf && bk && bk.dataset.api) {
     if (note.length < 10) return bad(el.note, 'Tell me a little bit about the project.');
     err.textContent = ''; $('msg-mail').hidden = true; btn.disabled = true; btn.textContent = 'Sending…';
     try {
-      const r = await fetch(bk.dataset.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
-        body: JSON.stringify({type: 'contact', name, email, note, website: el.website.value})});
-      if (!(await r.json()).ok) throw new Error('contact');
+      if (!el.website.value) await sendMail('Contact Form - ' + name, {name, email, replyto: email, 'Project details': note}); // bots fill the hidden field
       mf.closest('details').hidden = true; $('msg-done').hidden = false; $('msg-done').focus();
     } catch (x) {
       $('msg-link').href = 'mailto:contact@raghavg.me?subject=' + encodeURIComponent('Contact Form - ' + name) +

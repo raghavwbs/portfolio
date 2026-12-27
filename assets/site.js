@@ -14,11 +14,12 @@ menu && menu.querySelectorAll('nav a').forEach(a => a.addEventListener('click', 
 const cv = document.querySelector('.hero canvas');
 if (cv && !reduce) {
   const ctx = cv.getContext('2d');
-  let W = 0, H = 0, tx = 0, ty = 0, rx = 0, ry = 0, dots = [];
+  let W = 0, H = 0, k = 1, tx = 0, ty = 0, rx = 0, ry = 0, dots = [];
   const size = () => {
     const r = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight;
     cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
     const n = W < 760 ? 80 : 170;
+    k = Math.max(1, Math.min(innerWidth / 1440, innerHeight / 680));
     dots = Array.from({length: n}, () => ({x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() * 2 - 1, s: Math.random() * 0.0006 + 0.0002}));
   };
   const ro = new ResizeObserver(size); ro.observe(cv);
@@ -34,7 +35,7 @@ if (cv && !reduce) {
       const p = 1.6 / (2.4 - z);
       const px = W / 2 + x * W * 0.55 * p, py = H / 2 + y * H * 0.6 * p;
       ctx.globalAlpha = 0.15 + (z + 1) * 0.25;
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, py, 0.6 + (z + 1) * 0.6, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px, py, (0.6 + (z + 1) * 0.6) * k, 0, 6.283); ctx.fill();
     }
     requestAnimationFrame(tick);
   };

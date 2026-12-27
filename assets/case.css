@@ -88,3 +88,16 @@
 .next p{font-size:calc(18*var(--u));opacity:.6}
 .next:hover h2{text-decoration:underline;text-decoration-thickness:calc(2*var(--u));text-underline-offset:calc(8*var(--u))}
 @media (max-width:760px){.next{flex-direction:column;align-items:stretch;gap:calc(24*var(--u))}.next .nt{gap:calc(14*var(--u))}.next p{font-size:calc(15*var(--u))}}
+
+/* privacy page: heading left, plain text right, a hairline between sections like the FAQ */
+.legal-doc{padding:0 max(var(--m),calc((100% - calc(1344*var(--u)))/2)) var(--pad)}
+.legal-doc section{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:calc(48*var(--u));padding:calc(40*var(--u)) 0;border-top:1px solid var(--hair)}
+.legal-doc h2{font-size:calc(26*var(--u));line-height:1.2;letter-spacing:-.02em}
+.legal-doc section>div{max-width:calc(680*var(--u));display:flex;flex-direction:column;gap:calc(16*var(--u));font-size:calc(16*var(--u));line-height:1.7;color:rgba(10,10,10,.78)}
+.legal-doc ul{margin:0;padding-left:calc(18*var(--u));display:flex;flex-direction:column;gap:calc(8*var(--u))}
+.legal-doc b,.legal-doc dt{font-weight:500;color:var(--ink)}
+.legal-doc dl{margin:0;display:flex;flex-direction:column;gap:calc(16*var(--u))}.legal-doc dd{margin:calc(2*var(--u)) 0 0}
+.legal-doc a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:calc(3*var(--u));overflow-wrap:anywhere}
+.legal-doc a:hover{text-decoration-thickness:calc(2*var(--u))}
+.legal-doc .callout{border:1px solid var(--ink);padding:calc(20*var(--u)) calc(22*var(--u))}.legal-doc .callout p{margin-top:calc(4*var(--u))}
+@media (max-width:860px){.legal-doc section{grid-template-columns:minmax(0,1fr);gap:calc(14*var(--u));padding:calc(32*var(--u)) 0}.legal-doc h2{font-size:calc(24*var(--u))}}

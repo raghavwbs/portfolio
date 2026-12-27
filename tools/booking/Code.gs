@@ -3,16 +3,18 @@
  * GET  ?action=slots  -> free 30 min slots from your Google Calendar
  * POST {start,name,email,note}  -> needs a short project note, books the slot, adds a Google Meet link,
  *                                  invites the visitor and emails you.
+ * POST {type:'contact',name,email,note}  -> emails the contact form to CONTACT_TO, no booking.
  * Deploy: Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
  */
 const CONFIG = {
   CALENDAR_ID: 'primary',              // the calendar that gets the bookings
   BUSY_CALENDARS: ['primary'],         // calendars checked for clashes (add more ids if shared with you)
   TIMEZONE: 'Europe/London',
+  // Keep these the same as `hours` in assets/site.js.
   // Opening hours per weekday (1 = Monday ... 7 = Sunday), London time. Missing day = closed.
   HOURS: {
-    1: ['17:00', '22:00'], 2: ['17:00', '22:00'], 3: ['17:00', '22:00'],
-    4: ['16:00', '21:00'], 5: ['16:00', '21:00'],
+    1: ['17:00', '21:00'], 5: ['17:00', '21:00'],
+    2: ['19:00', '21:00'], 3: ['19:00', '21:00'], 4: ['19:00', '21:00'],
     6: ['09:00', '17:00'],
   },
   STEP_MIN: 30,                        // a new slot every 30 min
@@ -20,6 +22,9 @@ const CONFIG = {
   DAYS_AHEAD: 15,
   MIN_NOTICE_HOURS: 24,
   MAX_BOOKINGS_PER_EMAIL: 2,           // per 6 hours, stops spam filling the calendar
+  CONTACT_TO: 'contact@raghavg.me',    // contact form messages go here
+  MAX_MESSAGES_PER_EMAIL: 3,           // per 6 hours
+  MAX_MESSAGES_TOTAL: 40,              // per 6 hours, protects the daily email limit
   TITLE: 'Intro call: Raghav x {name}',
 };
 
@@ -38,6 +43,7 @@ function doPost(e) {
   let b;
   try { b = JSON.parse(e.postData.contents); } catch (err) { return json_({ok: false, error: 'bad_request'}); }
   if (b.website) return json_({ok: true});                     // honeypot: bots fill the hidden field
+  if (b.type === 'contact') return contact_(b);
   const name = String(b.name || '').trim().slice(0, 80);
   const email = String(b.email || '').trim().toLowerCase().slice(0, 120);
   const note = String(b.note || '').trim().slice(0, 600);
@@ -73,6 +79,29 @@ function doPost(e) {
       name + ' (' + email + ') booked a 30 min call for ' + when + ' (London time).\n\n' +
       (note ? 'What it\'s about:\n' + note + '\n\n' : '') + 'Meet: ' + (ev.hangoutLink || 'see the calendar event') + '\n' + ev.htmlLink);
     return json_({ok: true, start: start.toISOString(), end: end.toISOString(), meet: ev.hangoutLink || ''});
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// contact form: one email with all the details, reply goes straight to the visitor
+function contact_(b) {
+  const name = String(b.name || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const email = String(b.email || '').trim().toLowerCase().slice(0, 120);
+  const note = String(b.note || '').trim().slice(0, 1500);
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ok: false, error: 'invalid'});
+  if (note.length < 10) return json_({ok: false, error: 'note'});
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const cache = CacheService.getScriptCache(), key = 'c:' + email;
+    const mine = Number(cache.get(key) || 0), all = Number(cache.get('c-all') || 0);
+    if (mine >= CONFIG.MAX_MESSAGES_PER_EMAIL || all >= CONFIG.MAX_MESSAGES_TOTAL) return json_({ok: false, error: 'limit'});
+    MailApp.sendEmail({to: CONFIG.CONTACT_TO, replyTo: email, subject: 'Contact Form - ' + name,
+      body: 'Name: ' + name + '\nEmail: ' + email + '\n\nProject details:\n' + note});
+    cache.put(key, String(mine + 1), 21600);
+    cache.put('c-all', String(all + 1), 21600);
+    return json_({ok: true});
   } finally {
     lock.releaseLock();
   }

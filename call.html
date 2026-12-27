@@ -9,9 +9,9 @@
 <link rel="icon" href="media/favicon.ico/favicon-32x32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Poppins:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@400;600&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=dec27">
-<link rel="stylesheet" href="assets/home.css?v=dec27">
-<link rel="stylesheet" href="assets/case.css?v=dec27">
+<link rel="stylesheet" href="assets/site.css?v=dec28">
+<link rel="stylesheet" href="assets/home.css?v=dec28">
+<link rel="stylesheet" href="assets/case.css?v=dec28">
 </head>
 <body><header class="nav solid">
 <a class="logo" href="/" aria-label="Raghav, home">RAGHAV<i>.</i></a>
@@ -27,7 +27,20 @@
 <li><span class="lbl">02</span><b>Tell me about the project.</b><p>A few lines is plenty: what you're working on and what you'd like from the call.</p></li>
 <li><span class="lbl">03</span><b>Get the invite.</b><p>A calendar invite with the Google Meet link lands in your inbox straight away.</p></li>
 </ol>
-<div class="mail"><span class="lbl">Prefer email?</span><a href="mailto:contact@raghavg.me">contact@raghavg.me</a></div>
+<div class="alt"><h3>Don't see a time that suits you?</h3>
+<p>Fill in the form or email me, and I'll get back to you.</p>
+<details class="msg"><summary class="btn">Fill in the form <span class="ar">↓</span></summary>
+<form class="bk-form" id="msg-form" novalidate>
+<label>Name<input name="name" required autocomplete="name" maxlength="80"></label>
+<label>Email<input name="email" type="email" required autocomplete="email" maxlength="120"></label>
+<label>Project details<i>A short description of what the project is.</i><textarea name="note" rows="4" maxlength="1500" required></textarea></label>
+<input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn dark" type="submit" id="msg-submit">Send <span class="ar">→</span></button>
+<p class="bk-err" id="msg-err" role="alert"></p>
+<div class="msg-mail" id="msg-mail" hidden><p>The form couldn't send just now. Your message is ready to go by email instead.</p><a class="btn dark" id="msg-link" href="mailto:contact@raghavg.me">Open it in your email <span class="ar">↗</span></a></div>
+</form></details>
+<div class="msg-done" id="msg-done" role="status" tabindex="-1" hidden><b>Thanks, got it.</b><p>I'll reply by email.</p></div>
+<div class="mail"><span class="lbl">Email</span><a href="mailto:contact@raghavg.me">contact@raghavg.me</a></div></div>
 </div>
 <div class="booking" id="book" data-api="https://script.google.com/macros/s/AKfycbyL6Eg2c4fRzPkKUNDWizxoNqTRGWm6TpQGBHGDhF6-AMFmAAckb1G-KP1-NOFf0s0mEw/exec">
 <div class="bk-top"><h3>30 min intro call</h3><span class="lbl">Google Meet · <span id="bk-tz">Europe/London</span></span></div>
@@ -62,5 +75,5 @@
 <nav><a href="/#services">Services</a><a href="/#work">Work</a><a href="#">Blog</a><a href="/#contact">Contact</a></nav>
 <a class="btn white" href="call.html">Book a 30 min call <span class="ar">→</span></a>
 </div>
-<script src="assets/site.js?v=dec27"></script>
+<script src="assets/site.js?v=dec28"></script>
 </body></html>

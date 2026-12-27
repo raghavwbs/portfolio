@@ -169,6 +169,14 @@ if (bk && bk.dataset.api) {
   const dayKey = d => d.toLocaleDateString('en-CA', {timeZone: tz});
   const fmtTime = d => d.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', timeZone: tz});
   const fmtDay = d => d.toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', timeZone: tz});
+  // opening hours in London time, 1 = Monday. Keep the same as HOURS in tools/booking/Code.gs
+  const hours = {1: [17, 21], 2: [19, 21], 3: [19, 21], 4: [19, 21], 5: [17, 21], 6: [9, 17]};
+  const ldn = new Intl.DateTimeFormat('en-GB', {timeZone: 'Europe/London', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+  const isOpen = d => {
+    const p = Object.fromEntries(ldn.formatToParts(d).map(x => [x.type, x.value]));
+    const h = hours[['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday) + 1], t = +p.hour + p.minute / 60;
+    return !!h && t >= h[0] && t + 0.5 <= h[1]; // calls are 30 min
+  };
   let byDay = {}, months = [], mi = 0, pickedDay = null, pickedSlot = null;
   const show = (el, on) => { el.hidden = !on; };
   const load = async () => {
@@ -176,7 +184,7 @@ if (bk && bk.dataset.api) {
     const j = await r.json();
     if (!j.ok) throw new Error('slots');
     byDay = {};
-    j.slots.map(s => new Date(s)).forEach(d => { (byDay[dayKey(d)] = byDay[dayKey(d)] || []).push(d); });
+    j.slots.map(s => new Date(s)).filter(isOpen).forEach(d => { (byDay[dayKey(d)] = byDay[dayKey(d)] || []).push(d); });
     const keys = Object.keys(byDay).sort();
     months = [...new Set(keys.map(k => k.slice(0, 7)))];
     if (!months.length) months = [dayKey(new Date()).slice(0, 7)];
@@ -243,5 +251,33 @@ if (bk && bk.dataset.api) {
   });
   $('bk-tz').textContent = tz.replace(/_/g, ' ');
   load().then(() => { bk.classList.add('live'); show(bk.querySelector('.bk-live'), true); }).catch(() => {});
+}
+
+// contact form: emails contact@raghavg.me through the same script. If that fails, offers the message as a ready email
+const mf = document.getElementById('msg-form');
+if (mf && bk && bk.dataset.api) {
+  const $ = id => document.getElementById(id), err = $('msg-err'), btn = $('msg-submit'), el = mf.elements;
+  mf.addEventListener('input', () => { $('msg-mail').hidden = true; err.textContent = ''; });
+  mf.addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = el.name.value.trim(), email = el.email.value.trim(), note = el.note.value.trim();
+    const bad = (f, t) => { err.textContent = t; f.focus(); };
+    if (!name) return bad(el.name, 'Add your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return bad(el.email, 'Check your email address.');
+    if (note.length < 10) return bad(el.note, 'Tell me a little bit about the project.');
+    err.textContent = ''; $('msg-mail').hidden = true; btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const r = await fetch(bk.dataset.api, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'},
+        body: JSON.stringify({type: 'contact', name, email, note, website: el.website.value})});
+      if (!(await r.json()).ok) throw new Error('contact');
+      mf.closest('details').hidden = true; $('msg-done').hidden = false; $('msg-done').focus();
+    } catch (x) {
+      $('msg-link').href = 'mailto:contact@raghavg.me?subject=' + encodeURIComponent('Contact Form - ' + name) +
+        '&body=' + encodeURIComponent(`Name: ${name}\r\nEmail: ${email}\r\n\r\nProject details:\r\n${note}`);
+      $('msg-mail').hidden = false;
+    } finally {
+      btn.disabled = false; btn.innerHTML = 'Send <span class="ar">→</span>';
+    }
+  });
 }
 }

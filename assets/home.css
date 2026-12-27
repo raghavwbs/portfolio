@@ -29,7 +29,7 @@
 .tile .lbl{opacity:.7}
 .tile p{font-size:calc(13*var(--u));line-height:1.55;opacity:0;max-height:0;overflow:hidden;transition:opacity .35s,max-height .35s}
 .tile:hover,.tile.open{background:var(--ink);color:#fff}
-.tile:hover p,.tile.open p{opacity:.7;max-height:calc(80*var(--u))}
+.tile:hover p,.tile.open p{opacity:.7;max-height:calc(140*var(--u))}
 @media (max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tile:nth-child(3n){border-right:0}.tile:nth-child(-n+3){border-bottom:1px solid var(--hair)}}
 @media (max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:calc(28*var(--u))}.tile{min-height:calc(170*var(--u));border-bottom:1px solid var(--hair);cursor:pointer}.tile:nth-child(3n){border-right:1px solid var(--hair)}.tile:nth-child(2n){border-right:0}.tile:nth-last-child(-n+2){border-bottom:0}}
 /* work reel: 9:16 clips on a slow endless loop, each opens in the player */

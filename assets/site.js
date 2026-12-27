@@ -75,12 +75,72 @@ if (tst) {
   wide.addEventListener('change', mode); mode();
 }
 
-// selected work rail (phones): previous / next and arrow keys
-const rail = document.querySelector('.sw .grid3');
-if (rail) {
-  const step = dir => rail.scrollBy({left: dir * 302, behavior: reduce ? 'auto' : 'smooth'});
-  document.querySelectorAll('[data-rail]').forEach(b => b.addEventListener('click', () => step(+b.dataset.rail)));
-  rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+// work reel: repeats the clips until the row is wider than the screen, then loops without a seam.
+// Clips load just before they come into view and only play while they are on screen.
+const reel = document.querySelector('.reel');
+if (reel) {
+  const track = reel.querySelector('.track'), set = track.querySelector('.set');
+  const unit = () => Math.max(1, Math.min(innerWidth / 1440, innerHeight / 680)); // same as --u in site.css
+  const speed = () => 43 * unit(); // px a second
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (!e.isIntersecting) { v.pause(); delete v.dataset.on; return; }
+    if (!v.src) {
+      v.addEventListener('loadedmetadata', () => { v.currentTime = +v.dataset.start || 0; }, {once: true});
+      v.src = v.dataset.src;
+    }
+    if (!reduce && !reel.classList.contains('held')) v.play().catch(() => {});
+    v.dataset.on = '1';
+  }), {rootMargin: '100px 240px'});
+  const watch = el => el.querySelectorAll('video').forEach(v => { v.muted = true; io.observe(v); });
+  watch(set);
+  if (!reduce) {
+    const fill = () => {
+      const w = set.getBoundingClientRect().width, need = Math.ceil(innerWidth / w) + 1;
+      while (track.children.length < need) {
+        const c = set.cloneNode(true); c.setAttribute('aria-hidden', 'true');
+        c.querySelectorAll('video').forEach(v => v.removeAttribute('src'));
+        c.querySelectorAll('button').forEach(b => { b.tabIndex = -1; });
+        track.append(c); watch(c);
+      }
+      track.style.setProperty('--w', w + 'px');
+      track.style.setProperty('--dur', w / speed() + 's');
+    };
+    fill(); addEventListener('resize', fill);
+  }
+
+  // keyboard: bring the focused clip into view, the loop is paused by then
+  set.addEventListener('focusin', e => {
+    const clip = e.target.closest('.clip'), a = track.getAnimations()[0];
+    if (!clip || !a || !e.target.matches(':focus-visible')) return;
+    reel.querySelector('.view').scrollLeft = 0;
+    a.currentTime = Math.max(0, clip.offsetLeft - set.offsetLeft - 140 * unit()) / speed() * 1000;
+  });
+
+  // player: a clip pops out of the row, waits for play, then plays with sound
+  const dlg = document.getElementById('player'), box = dlg.querySelector('.player-in');
+  const film = box.querySelector('video'), big = box.querySelector('.big');
+  let from = null, byKey = false;
+  reel.addEventListener('click', e => {
+    const b = e.target.closest('.vid'); if (!b) return;
+    from = b; byKey = e.detail === 0;
+    reel.classList.add('held'); track.querySelectorAll('video').forEach(v => v.pause());
+    film.controls = false; film.poster = b.querySelector('video').poster; film.src = b.dataset.full;
+    big.hidden = false; dlg.setAttribute('aria-label', b.getAttribute('aria-label').replace('Open the ', ''));
+    document.body.style.overflow = 'hidden'; dlg.showModal(); big.focus({preventScroll: true});
+    if (reduce) return;
+    const r = b.getBoundingClientRect(), t = box.getBoundingClientRect(), s = r.width / t.width;
+    box.animate([{transform: `translate(${r.left + r.width / 2 - t.left - t.width / 2}px,${r.top + r.height / 2 - t.top - t.height / 2}px) scale(${s})`}, {transform: 'none'}], {duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)'});
+  });
+  big.addEventListener('click', () => { film.play().then(() => { big.hidden = true; film.controls = true; film.focus({preventScroll: true}); }).catch(() => { film.controls = true; big.hidden = true; }); });
+  film.addEventListener('ended', () => { film.controls = false; big.hidden = false; });
+  dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.x')) dlg.close(); });
+  dlg.addEventListener('close', () => {
+    film.pause(); film.removeAttribute('src'); film.load();
+    document.body.style.overflow = ''; reel.classList.remove('held');
+    if (from && !byKey) from.blur();
+    if (!reduce) track.querySelectorAll('video[data-on]').forEach(v => v.play().catch(() => {}));
+  });
 }
 
 // work filters, kept in the hash (#paid-social, #seo, #branding, #video)

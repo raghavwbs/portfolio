@@ -1,6 +1,10 @@
 {
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// footer year: always the current one in London
+const london = opts => new Date().toLocaleString('en-GB', {timeZone: 'Europe/London', ...opts});
+document.querySelectorAll('[data-year]').forEach(y => { y.textContent = london({year: 'numeric'}); });
+
 // mobile menu
 const menu = document.getElementById('menu');
 const menuBtn = document.querySelector('[data-menu=open]');

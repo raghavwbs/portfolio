@@ -74,6 +74,47 @@ if (tst) {
   wide.addEventListener('change', mode); mode();
 }
 
+// videos here are for watching, not saving: no right-click or long-press menu on them
+addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.vid, .player-in')) e.preventDefault(); });
+
+// one video with a big play button. Used by the homepage player and the pages in /watch
+const setUpFilm = box => {
+  const film = box.querySelector('video'), big = box.querySelector('.big');
+  const controls = () => { big.hidden = true; film.controls = true; };
+  big.addEventListener('click', () => { film.play().then(() => { controls(); film.focus({preventScroll: true}); }).catch(controls); });
+  film.addEventListener('ended', () => { film.controls = false; big.hidden = false; });
+  return {film, big};
+};
+const solo = document.querySelector('.watch .player-in');
+if (solo) setUpFilm(solo);
+
+// share button: copies the video's own link, raghavg.me/watch/{data-share}. Phones get their share sheet instead
+const shareButton = clip => {
+  const b = document.createElement('button'), name = () => clip() ? clip().getAttribute('aria-label').replace(/^Open (the )?/, '') : 'this video';
+  b.type = 'button'; b.className = 'share';
+  b.innerHTML = '<span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="lk" d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/><path class="ok" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  let t;
+  const say = (text, done) => { b.firstChild.textContent = text; b.setAttribute('aria-label', done ? text : 'Copy link: ' + name()); b.classList.toggle('done', done); };
+  const copy = async url => {
+    try { await navigator.clipboard.writeText(url); } catch (x) {
+      const f = document.createElement('textarea'); f.value = url; f.style.cssText = 'position:fixed;opacity:0';
+      b.after(f); f.select(); const ok = document.execCommand('copy'); f.remove(); b.focus({preventScroll: true});
+      if (!ok) throw x;
+    }
+  };
+  b.addEventListener('click', async () => {
+    const url = 'https://raghavg.me/watch/' + clip().dataset.share;
+    if (navigator.share && matchMedia('(hover: none)').matches) {
+      try { return await navigator.share({title: name(), url}); } catch (x) { if (x.name === 'AbortError') return; }
+    }
+    clearTimeout(t);
+    try { await copy(url); say('Link copied', true); } catch (x) { say(url.slice(8), true); } // can't copy: show the link
+    t = setTimeout(() => say('Copy link', false), 2000);
+  });
+  say('Copy link', false);
+  return b;
+};
+
 // work reel: repeats the clips until the row is wider than the screen, then loops without a seam.
 // Clips load just before they come into view and only play while they are on screen.
 const reel = document.querySelector('.reel');
@@ -96,13 +137,15 @@ if (reel) {
   }), {rootMargin: '100px 240px'});
   const watch = el => el.querySelectorAll('video').forEach(v => { v.muted = true; io.observe(v); });
   watch(set);
+  const addShare = el => { el.querySelectorAll('.share').forEach(b => b.remove()); el.querySelectorAll('.vid').forEach(v => v.after(shareButton(() => v))); };
+  addShare(set);
   if (!reduce) {
     const fill = () => {
       const w = set.getBoundingClientRect().width, need = Math.ceil(innerWidth / w) + 1;
       while (track.children.length < need) {
         const c = set.cloneNode(true); c.setAttribute('aria-hidden', 'true');
         c.querySelectorAll('video').forEach(v => v.removeAttribute('src'));
-        c.querySelectorAll('button').forEach(b => { b.tabIndex = -1; });
+        addShare(c); c.querySelectorAll('button').forEach(b => { b.tabIndex = -1; });
         track.append(c); watch(c);
       }
       track.style.setProperty('--w', w + 'px');
@@ -157,8 +200,9 @@ if (reel) {
 
   // player: a clip pops out of the row, waits for play, then plays with sound
   const dlg = document.getElementById('player'), box = dlg.querySelector('.player-in');
-  const film = box.querySelector('video'), big = box.querySelector('.big');
+  const {film, big} = setUpFilm(box);
   let from = null, byKey = false;
+  dlg.querySelector('.x').before(shareButton(() => from));
   reel.addEventListener('click', e => {
     const b = e.target.closest('.vid'); if (!b || performance.now() - swiped < 350) return;
     from = b; byKey = e.detail === 0;
@@ -170,8 +214,6 @@ if (reel) {
     const r = b.getBoundingClientRect(), t = box.getBoundingClientRect(), s = r.width / t.width;
     box.animate([{transform: `translate(${r.left + r.width / 2 - t.left - t.width / 2}px,${r.top + r.height / 2 - t.top - t.height / 2}px) scale(${s})`}, {transform: 'none'}], {duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)'});
   });
-  big.addEventListener('click', () => { film.play().then(() => { big.hidden = true; film.controls = true; film.focus({preventScroll: true}); }).catch(() => { film.controls = true; big.hidden = true; }); });
-  film.addEventListener('ended', () => { film.controls = false; big.hidden = false; });
   dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.x')) dlg.close(); });
   dlg.addEventListener('close', () => {
     film.pause(); film.removeAttribute('src'); film.load();

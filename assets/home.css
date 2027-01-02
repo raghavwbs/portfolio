@@ -55,7 +55,7 @@
 .reel .track{display:flex;width:max-content;padding:calc(16*var(--u)) 0 calc(24*var(--u));animation:reel var(--dur,30s) linear infinite}
 .reel .set{display:flex;flex:none;gap:var(--gap);padding-right:var(--gap)}
 @keyframes reel{to{transform:translate3d(calc(-1 * var(--w,0px)),0,0)}}
-.clip{flex:none;width:calc(200*var(--u));margin:0}
+.clip{position:relative;flex:none;width:calc(200*var(--u));margin:0}
 .clip figcaption{height:calc(36*var(--u));margin-top:calc(36*var(--u));display:grid;place-items:center}
 .clip figcaption img{max-width:calc(150*var(--u));width:auto;object-fit:contain}
 .vid{position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:0;border-radius:calc(12*var(--u));overflow:hidden;background:var(--surf);color:#fff;cursor:pointer;box-shadow:0 calc(14*var(--u)) calc(32*var(--u)) rgba(0,0,0,.22),0 calc(2*var(--u)) calc(6*var(--u)) rgba(0,0,0,.1);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
@@ -67,17 +67,38 @@
 .reel.held .track,.reel.swipe .track,.reel:has(.vid:focus-visible) .track{animation-play-state:paused}
 @media (max-width:760px){.reel{padding:calc(56*var(--u)) 0 calc(36*var(--u));--gap:calc(12*var(--u))}.reel>.h2{margin-bottom:calc(20*var(--u))}.reel .view{-webkit-mask:linear-gradient(90deg,transparent,#000 calc(20*var(--u)),#000 calc(100% - calc(20*var(--u))),transparent);mask:linear-gradient(90deg,transparent,#000 calc(20*var(--u)),#000 calc(100% - calc(20*var(--u))),transparent)}.clip{width:calc(176*var(--u))}.reel .view{touch-action:pan-y}.clip figcaption{margin-top:calc(30*var(--u))}.clip figcaption img{max-width:calc(120*var(--u))}}
 @media (prefers-reduced-motion:reduce){.reel .view{overflow-x:auto;-webkit-mask:none;mask:none}.reel .track{padding-inline:var(--m)}}
+/* share: a round link button on the clip, opens into a label. Clips show it on hover, touch screens get it in the player */
+.share{position:absolute;top:calc(10*var(--u));right:calc(10*var(--u));display:flex;align-items:center;height:calc(32*var(--u));padding:0;border:0;border-radius:calc(24*var(--u));background:rgba(10,10,10,.6);color:#fff;font:500 calc(11*var(--u))/1 Poppins,sans-serif;white-space:nowrap;cursor:pointer;transition:opacity .25s,background .25s,transform .35s cubic-bezier(.2,.7,.2,1)}
+.share span{max-width:0;overflow:hidden;opacity:0;line-height:1.5;transition:max-width .3s,padding .3s,opacity .2s}
+.share svg{flex:none;width:calc(32*var(--u));height:calc(32*var(--u));padding:calc(9*var(--u))}
+.share .ok,.share.done .lk{display:none}.share.done .ok{display:inline}
+.share:focus-visible span,.share.done span{max-width:calc(260*var(--u));padding-left:calc(14*var(--u));opacity:1}
+.share:focus-visible,.share.done{background:var(--ink)}
+.share:focus-visible{outline:calc(2*var(--u)) solid #fff;outline-offset:calc(-4*var(--u))}
+.clip .share{opacity:0}.clip .share:focus-visible,.clip .share.done{opacity:1}
+@media (hover:hover){.share:hover{background:var(--ink)}.share:hover span{max-width:calc(260*var(--u));padding-left:calc(14*var(--u));opacity:1}.clip:has(.vid:hover,.share:hover) .share{opacity:1;transform:translateY(calc(-6*var(--u)))}.clip:has(.share:hover) .vid{transform:translateY(calc(-6*var(--u)))}}
+@media (hover:none){.clip .share{display:none}}
+.reel:has(.share:focus-visible) .track{animation-play-state:paused}
+.vid,.player-in{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* player */
 .player{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#fff;overflow:hidden}
 .player[open]{display:grid;place-items:center}
 .player::backdrop{background:rgba(10,10,10,.88)}
 .player-in{position:relative;height:min(88vh,calc(92vw * 16 / 9));height:min(88svh,calc(92vw * 16 / 9));aspect-ratio:9/16;border-radius:calc(12*var(--u));overflow:hidden;background:var(--surf)}
-.player video{display:block;width:100%;height:100%;object-fit:cover}
-.player .big{position:absolute;inset:0;width:100%;border:0;padding:0;background:rgba(10,10,10,.25);color:var(--ink);cursor:pointer;display:grid;place-items:center}
-.player .big svg{box-sizing:border-box;width:calc(80*var(--u));height:calc(80*var(--u));padding:calc(24*var(--u));border-radius:50%;background:#fff;transition:transform .25s}
-.player .big:hover svg{transform:scale(1.06)}
-.player .big:focus-visible{outline:0}.player .big:focus-visible svg{outline:calc(2*var(--u)) solid #fff;outline-offset:calc(4*var(--u))}
+.player-in video{display:block;width:100%;height:100%;object-fit:cover}
+.player-in .big{position:absolute;inset:0;width:100%;border:0;padding:0;background:rgba(10,10,10,.25);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.player-in .big svg{box-sizing:border-box;width:calc(80*var(--u));height:calc(80*var(--u));padding:calc(24*var(--u));border-radius:50%;background:#fff;transition:transform .25s}
+.player-in .big:hover svg{transform:scale(1.06)}
+.player-in .big:focus-visible{outline:0}.player-in .big:focus-visible svg{outline:calc(2*var(--u)) solid #fff;outline-offset:calc(4*var(--u))}
 .player .x{position:absolute;top:calc(16*var(--u));right:calc(16*var(--u));width:calc(48*var(--u));height:calc(48*var(--u));display:grid;place-items:center;border:0;border-radius:50%;background:rgba(10,10,10,.6);color:#fff;cursor:pointer}
+.player .share{top:calc(16*var(--u));right:calc(76*var(--u));height:calc(48*var(--u))}
+.player .share svg{width:calc(48*var(--u));height:calc(48*var(--u));padding:calc(14*var(--u))}
+/* watch: one video on its own page, for the share links */
+.watch{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.watch main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(28*var(--u));padding:calc(32*var(--u)) var(--m)}
+.watch .player-in{height:max(calc(360*var(--u)),min(calc(100vh - calc(260*var(--u))),calc((100vw - 2*var(--m))*16/9)));height:max(calc(360*var(--u)),min(calc(100svh - calc(260*var(--u))),calc((100vw - 2*var(--m))*16/9)));box-shadow:0 calc(14*var(--u)) calc(32*var(--u)) rgba(0,0,0,.22),0 calc(2*var(--u)) calc(6*var(--u)) rgba(0,0,0,.1)}
+.watch .more{font-size:calc(14*var(--u));line-height:1.4;opacity:.6;transition:opacity .2s}.watch .more:hover{opacity:1}
+.watch .links{display:flex}
 /* testimonials */
 .tst{position:relative;border-bottom:1px solid var(--hair)}
 .tst-q{display:grid;margin-top:calc(56*var(--u))}

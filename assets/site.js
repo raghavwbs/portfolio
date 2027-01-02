@@ -227,6 +227,16 @@ if (reel) {
   });
 }
 
+// my time in London, ticking, whatever time zone the visitor is in
+const now = document.getElementById('now');
+if (now) {
+  const tick = () => {
+    now.lastElementChild.textContent = london({hour: '2-digit', minute: '2-digit', second: '2-digit'});
+    setTimeout(tick, 1000 - Date.now() % 1000);
+  };
+  tick(); now.hidden = false;
+}
+
 // work filters, kept in the hash (#paid-social, #seo, #branding, #video)
 const chips = [...document.querySelectorAll('.chip')];
 if (chips.length) {

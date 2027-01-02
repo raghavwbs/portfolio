@@ -126,7 +126,7 @@
 /* contact */
 .contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 calc(48*var(--u));position:relative;overflow:hidden}
 .contact>*{grid-column:1}.contact .booking{grid-column:2;grid-row:1/span 3}
-.contact>h2{font-size:clamp(calc(36*var(--u)),4.4vw,calc(64*var(--u)));line-height:1;letter-spacing:-.04em}
+.contact h2{font-size:clamp(calc(36*var(--u)),4.4vw,calc(64*var(--u)));line-height:1;letter-spacing:-.04em}
 .contact .mail{margin-top:calc(56*var(--u));display:flex;flex-direction:column;gap:calc(6*var(--u))}.contact .mail a{font:400 calc(18*var(--u))/1.4 Poppins,sans-serif}
 .socials{display:flex;gap:calc(12*var(--u));margin-top:calc(32*var(--u))}.socials a{width:calc(48*var(--u));height:calc(48*var(--u));display:grid;place-items:center;border:1px solid rgba(0,0,0,.15);transition:background .25s,color .25s}.socials a:hover{background:var(--ink);color:#fff}
 .booking{border:1px solid var(--hair);padding:calc(32*var(--u));display:flex;flex-direction:column;gap:calc(18*var(--u));align-self:start;background:#fff}
@@ -175,6 +175,8 @@
 .bk-form label i{display:block;margin-top:calc(2*var(--u))}
 .bk-form textarea::placeholder{color:rgba(10,10,10,.35)}
 @media (max-width:900px){.call-grid{grid-template-columns:minmax(0,1fr)}.call-grid>.alt,.call-grid>.booking{grid-column:1;grid-row:auto}.call-grid>.alt{margin-top:calc(40*var(--u))}.call-grid .booking{padding:calc(24*var(--u)) calc(20*var(--u))}}
+/* my time in London, live */
+.now{margin-top:calc(14*var(--u));font-size:calc(13*var(--u));line-height:1.5;opacity:.6}.now time{font-weight:400;font-variant-numeric:tabular-nums}
 /* no time that suits: contact form or email, left of the calendar */
 .alt{margin-top:calc(48*var(--u));max-width:calc(520*var(--u))}
 .alt h2,.alt h3{font-weight:600;font-size:calc(22*var(--u));line-height:1.25;letter-spacing:-.02em}

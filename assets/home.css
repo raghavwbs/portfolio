@@ -177,7 +177,7 @@
 @media (max-width:900px){.call-grid{grid-template-columns:minmax(0,1fr)}.call-grid>.alt,.call-grid>.booking{grid-column:1;grid-row:auto}.call-grid>.alt{margin-top:calc(40*var(--u))}.call-grid .booking{padding:calc(24*var(--u)) calc(20*var(--u))}}
 /* my time in London. The dot glows once a second: green 8am to 11pm my time, grey overnight */
 .now{--dot:154,160,166;margin-top:calc(14*var(--u));font-size:calc(13*var(--u));line-height:1.5;color:rgba(10,10,10,.6)}.now time{font-weight:400;font-variant-numeric:tabular-nums}
-.now.up{--dot:22,199,132}
+.now.up{--dot:63,214,140}
 .now i{display:inline-block;width:calc(6*var(--u));height:calc(6*var(--u));margin:0 calc(9*var(--u)) calc(1.5*var(--u)) calc(3*var(--u));border-radius:50%;background:rgb(var(--dot));box-shadow:0 0 calc(5*var(--u)) rgba(var(--dot),.55);animation:tick 1s ease-out infinite}
 @keyframes tick{0%{box-shadow:0 0 calc(3*var(--u)) calc(1*var(--u)) rgba(var(--dot),.9),0 0 calc(12*var(--u)) calc(3*var(--u)) rgba(var(--dot),.6)}100%{box-shadow:0 0 calc(3*var(--u)) 0 rgba(var(--dot),.35),0 0 calc(12*var(--u)) calc(2*var(--u)) rgba(var(--dot),.08)}}
 /* no time that suits: contact form or email, left of the calendar */

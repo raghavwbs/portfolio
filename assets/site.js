@@ -227,11 +227,13 @@ if (reel) {
   });
 }
 
-// my time in London, ticking, whatever time zone the visitor is in
+// my time in London, whatever time zone the visitor is in. Checked every second, so it is right after a laptop wakes up
 const now = document.getElementById('now');
 if (now) {
+  const clock = now.querySelector('time');
   const tick = () => {
-    now.lastElementChild.textContent = london({hour: '2-digit', minute: '2-digit', second: '2-digit'});
+    const t = london({hour: '2-digit', minute: '2-digit'}), h = parseInt(t, 10);
+    if (clock.textContent !== t) { clock.textContent = t; now.classList.toggle('up', h >= 8 && h < 23); } // green dot 8am to 11pm
     setTimeout(tick, 1000 - Date.now() % 1000);
   };
   tick(); now.hidden = false;

@@ -93,7 +93,7 @@
 .legal-doc{padding:0 max(var(--m),calc((100% - calc(1344*var(--u)))/2)) var(--pad)}
 .legal-doc section{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:calc(48*var(--u));padding:calc(40*var(--u)) 0;border-top:1px solid var(--hair)}
 .legal-doc h2{font-size:calc(26*var(--u));line-height:1.2;letter-spacing:-.02em}
-.legal-doc section>div{max-width:calc(680*var(--u));display:flex;flex-direction:column;gap:calc(16*var(--u));font-size:calc(16*var(--u));line-height:1.7;color:rgba(10,10,10,.78)}
+.legal-doc section>div{max-width:calc(680*var(--u));display:flex;flex-direction:column;gap:calc(16*var(--u));font-size:calc(16*var(--u));line-height:1.7;color:rgba(var(--text),.78)}
 .legal-doc ul{margin:0;padding-left:calc(18*var(--u));display:flex;flex-direction:column;gap:calc(8*var(--u))}
 .legal-doc b,.legal-doc dt{font-weight:500;color:var(--ink)}
 .legal-doc dl{margin:0;display:flex;flex-direction:column;gap:calc(16*var(--u))}.legal-doc dd{margin:calc(2*var(--u)) 0 0}
